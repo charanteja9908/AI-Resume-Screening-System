@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="page-title">💼 Job Descriptions</p>
+
+<div class="card">
+    <p style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:#2d3748;">Add New Job</p>
+    <form method="POST">
+        <div class="form-group">
+            <label>Job Title</label>
+            <input type="text" name="title" placeholder="e.g. Python Backend Developer" required>
+        </div>
+        <div class="form-group">
+            <label>Job Description</label>
+            <textarea name="description" placeholder="Describe the role and responsibilities..." required></textarea>
+        </div>
+        <div class="form-group">
+            <label>Required Skills <span style="color:#a0aec0;">(comma separated)</span></label>
+            <input type="text" name="skills" placeholder="e.g. python, flask, sql, rest api, git" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Job Description</button>
+    </form>
+</div>
+
+<div class="card">
+    <p style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:#2d3748;">All Job Descriptions ({{ jobs|length }})</p>
+    {% if jobs %}
+    <table>
+        <thead>
+            <tr><th>#</th><th>Title</th><th>Required Skills</th><th>Created</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td>{{ job[0] }}</td>
+                <td><strong>{{ job[1] }}</strong></td>
+                <td style="color:#4a5568; font-size:0.83rem;">{{ job[3] }}</td>
+                <td style="color:#718096; font-size:0.82rem;">{{ job[4][:10] }}</td>
+                <td><a href="/jobs/delete/{{ job[0] }}" class="btn btn-danger" onclick="return confirm('Delete this job?')">Delete</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p style="font-size:2rem;">📋</p>
+        <p>No jobs added yet. Use the form above to add your first job description.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

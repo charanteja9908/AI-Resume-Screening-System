@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="page-title">📊 Dashboard</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_candidates }}</div>
+        <div class="stat-label">Total Resumes Uploaded</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_jobs }}</div>
+        <div class="stat-label">Job Descriptions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_suitable }}</div>
+        <div class="stat-label">Suitable Candidates</div>
+    </div>
+</div>
+
+<div class="card">
+    <p style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:#2d3748;">🕐 Recent Screenings</p>
+    {% if recent %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Candidate</th>
+                <th>Email</th>
+                <th>Job Role</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Screened At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in recent %}
+            <tr>
+                <td>{{ r[0] }}</td>
+                <td><strong>{{ r[1] }}</strong></td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>
+                    <div class="score-bar-wrap">
+                        <div class="score-bar">
+                            <div class="score-fill" style="width:{{ r[4] }}%;
+                                background:{% if r[4] >= 70 %}#48bb78{% elif r[4] >= 40 %}#ecc94b{% else %}#fc8181{% endif %}">
+                            </div>
+                        </div>
+                        {{ r[4] }}%
+                    </div>
+                </td>
+                <td>
+                    <span class="badge {% if 'Suitable' in r[5] %}badge-suitable{% elif 'Consider' in r[5] %}badge-consider{% else %}badge-reject{% endif %}">
+                        {{ r[5] }}
+                    </span>
+                </td>
+                <td style="color:#718096; font-size:0.82rem;">{{ r[6][:16] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p style="font-size:2rem;">📭</p>
+        <p>No screenings yet. <a href="/upload" style="color:#3182ce;">Upload a resume</a> to get started.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="display:flex; gap:1rem; flex-wrap:wrap;">
+    <a href="/jobs" class="btn btn-primary">+ Add Job Description</a>
+    <a href="/upload" class="btn btn-primary" style="background:#38a169;">+ Upload Resume</a>
+    <a href="/results" class="btn btn-primary" style="background:#805ad5;">View All Results</a>
+</div>
+{% endblock %}

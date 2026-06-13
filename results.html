@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="page-title">📋 Screening Results</p>
+
+<div class="card">
+    <form method="GET" class="filter-bar">
+        <label>Filter by Job:</label>
+        <select name="job_id" onchange="this.form.submit()">
+            <option value="all" {% if job_filter == 'all' %}selected{% endif %}>All Jobs</option>
+            {% for job in jobs %}
+            <option value="{{ job[0] }}" {% if job_filter == job[0]|string %}selected{% endif %}>{{ job[1] }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Filter by Status:</label>
+        <select name="status" onchange="this.form.submit()">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+            <option value="✅ Suitable" {% if status_filter == '✅ Suitable' %}selected{% endif %}>✅ Suitable</option>
+            <option value="🟡 Consider" {% if status_filter == '🟡 Consider' %}selected{% endif %}>🟡 Consider</option>
+            <option value="❌ Reject" {% if status_filter == '❌ Reject' %}selected{% endif %}>❌ Reject</option>
+        </select>
+    </form>
+
+    {% if results %}
+    <table>
+        <thead>
+            <tr>
+                <th>Candidate</th>
+                <th>Email</th>
+                <th>Job Role</th>
+                <th>Score</th>
+                <th>Matched Skills</th>
+                <th>Missing Skills</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td><strong>{{ r[1] }}</strong></td>
+                <td style="font-size:0.82rem; color:#718096;">{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>
+                    <div class="score-bar-wrap">
+                        <div class="score-bar">
+                            <div class="score-fill" style="width:{{ r[4] }}%;
+                                background:{% if r[4] >= 70 %}#48bb78{% elif r[4] >= 40 %}#ecc94b{% else %}#fc8181{% endif %}">
+                            </div>
+                        </div>
+                        <strong>{{ r[4] }}%</strong>
+                    </div>
+                </td>
+                <td style="font-size:0.8rem; color:#276749;">
+                    {% if r[5] %}
+                        {% for skill in r[5].split(', ') %}
+                            <span style="background:#c6f6d5; padding:1px 6px; border-radius:10px; margin:1px; display:inline-block;">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %} — {% endif %}
+                </td>
+                <td style="font-size:0.8rem; color:#742a2a;">
+                    {% if r[6] %}
+                        {% for skill in r[6].split(', ') %}
+                            <span style="background:#fed7d7; padding:1px 6px; border-radius:10px; margin:1px; display:inline-block;">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %} — {% endif %}
+                </td>
+                <td>
+                    <span class="badge {% if 'Suitable' in r[7] %}badge-suitable{% elif 'Consider' in r[7] %}badge-consider{% else %}badge-reject{% endif %}">
+                        {{ r[7] }}
+                    </span>
+                </td>
+                <td>
+                    <a href="/results/delete/{{ r[0] }}" class="btn btn-danger" onclick="return confirm('Delete this result?')">Del</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p style="font-size:2rem;">🔍</p>
+        <p>No results found. <a href="/upload" style="color:#3182ce;">Upload a resume</a> to screen candidates.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

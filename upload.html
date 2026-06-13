@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="page-title">📤 Upload Resume</p>
+
+<div class="card" style="max-width:600px;">
+    <p style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:#2d3748;">Candidate Details</p>
+
+    {% if not jobs %}
+    <div class="alert alert-info">
+        ⚠️ Please <a href="/jobs" style="color:#2b6cb0; font-weight:600;">add a job description</a> first before uploading resumes.
+    </div>
+    {% else %}
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Candidate Name</label>
+            <input type="text" name="name" placeholder="e.g. Charan Teja" required>
+        </div>
+        <div class="form-group">
+            <label>Candidate Email</label>
+            <input type="email" name="email" placeholder="e.g. charan@email.com" required>
+        </div>
+        <div class="form-group">
+            <label>Select Job Role to Screen Against</label>
+            <select name="job_id" required>
+                <option value="">-- Select a Job --</option>
+                {% for job in jobs %}
+                <option value="{{ job[0] }}">{{ job[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Upload Resume <span style="color:#a0aec0;">(.txt or .pdf)</span></label>
+            <input type="file" name="resume" accept=".txt,.pdf" required>
+        </div>
+        <button type="submit" class="btn btn-primary">🔍 Screen Resume</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="card" style="max-width:600px; background:#fffff0; border:1.5px solid #f6e05e;">
+    <p style="font-weight:700; color:#744210; margin-bottom:0.5rem;">💡 Tips for Best Results</p>
+    <ul style="color:#744210; font-size:0.88rem; padding-left:1.2rem; line-height:1.8;">
+        <li>Use <strong>.txt</strong> format for most accurate skill extraction</li>
+        <li>Make sure the resume contains skill keywords clearly</li>
+        <li>Add required skills in the job description exactly as they appear in resumes</li>
+        <li>Score ≥ 70% = Suitable | 40–69% = Consider | &lt; 40% = Reject</li>
+    </ul>
+</div>
+{% endblock %}
